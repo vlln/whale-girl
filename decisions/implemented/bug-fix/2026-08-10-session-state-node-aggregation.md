@@ -27,3 +27,4 @@ Status: implemented
 - 已知边界：`sessionWait`（等待批准）暂未实现（turn/end 的 reason 到 TurnEndReason 映射待下一步）；turn/end 边沿经 3s 轮询采样（比旧快照订阅延迟略增，可接受）。
 - 实现层修正：事件字段是 `type` 不是 `kind`、订阅不随 sessions 服务缺席而丢、sessionWait 已实现（reason.kind === 'blocked'）——见 [2026-08-10-session-event-field.md](2026-08-10-session-event-field.md)（部分取代本记录的实现层陈述）。
 - 轮询采样延迟已被取代：事件响应改经 SSE 即时推送（[2026-08-10-sse-event-push.md](2026-08-10-sse-event-push.md) 部分取代本记录的「3s 轮询采样」陈述）。
+- 回合完成窗口的成功判据、子代理过滤与可撤销语义由 [2026-12-18-celebrate-on-completed-turn.md](2026-12-18-celebrate-on-completed-turn.md) 部分取代：`turnCompletedUntil` 只由用户可见主会话的成功 completed 回合写入，同会话新回合/非成功收尾即撤销；「turn/end 边沿置 turnCompleted」按新记录执行。

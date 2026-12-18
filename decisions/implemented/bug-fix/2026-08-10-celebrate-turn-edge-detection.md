@@ -27,3 +27,7 @@ Status: implemented
 - celebrate 只在真实 turn 结束时触发（含当前会话——v3「agent 工作完成庆祝」需求真正生效）；无「无触发播放」。
 - 当前会话完成不再被 completed 字段的「非选中」限制漏掉；子会话完成仍算 turn 结束（agent 内部子任务完成是真实完成，庆祝合理）。
 - 纯函数可测（新增 2 组测试）；逻辑层不动 Node half。重装 + 刷新生效。
+
+## 取代检查
+
+回合完成判据与子会话语义由 [2026-12-18-celebrate-on-completed-turn.md](2026-12-18-celebrate-on-completed-turn.md) 部分取代：Node half 只把用户可见主会话的成功 completed 回合计为完成并庆祝，子代理回合不单独计数；`detectTurnCompleted` 仅保留为未被 client 消费的参考纯函数。

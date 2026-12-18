@@ -5,7 +5,7 @@
 ## 设计原则
 
 - **文法单源**：状态优先级由 `STATE_TABLE` 声明（行序即优先级，首个命中即返回），不散落 if 链。加状态/调优先级只改此表。
-- **分工**：Node half 输出**事实窗口**（`{ name, until }`，welcome/celebrate/error/disappointed 的 burst）；client 做**本地交互选择**（drag/transient/joy/session/working 交替）。
+- **分工**：Node half 输出**事实窗口**（`{ name, until }`，welcome/celebrate/error/disappointed 的 burst 与回合完成快照 `turnCompletedUntil`）；client 做**本地交互选择**（drag/transient/joy/session/working 交替），并采用服务端回合完成截止时间。
 - **零负反馈**：失败只触发情绪状态（error→disappointed），不惩罚、不持续。
 - **降级（仅运行时）**：sheet 加载失败/迟到 → 舞台占位 + 控制台警告（manifest 门禁保证投放前不会缺，此处只防运行时异常）。
 
@@ -25,9 +25,9 @@
 
 | 状态 | 触发事件 | 窗口 | 说明 |
 |---|---|---|---|
-| `welcome` | `agent/session-start`（startup） | 6s（可配） | 新会话欢迎 |
-| `celebrate` | 任务完成/升级/称号 + **回合完成**（session running→false 边沿，含当前会话） | 6s（任务，可配）/ 4s（回合，client 本地） | 任务层双源同窗（事件+轮询）；回合层 client 本地窗口 |
-| `error` | 任务失败/`agent/request-error` | 4s（可配） | 惊吓，负面窗口 |
+| `welcome` | 用户可见会话 `agent/created`（startup，非子代理） | 6s（可配） | 新会话欢迎；子代理不记会话、不触发挥手 |
+| `celebrate` | 用户可见主会话的一整轮工作成功结束（`turn/end`，`reason.kind === 'completed'`；含随该回合的升级/称号解锁） | 6s（`celebrateMs`，可配） | 每回合至多一次；按会话隔离，同会话新回合或非成功收尾即撤销；快照另带 4s `turnCompletedUntil` |
+| `error` | 作业失败（`jobs.events` settled failed）/`agent/request-error` | 4s（可配） | 惊吓，负面窗口；失败事件本身即开窗 |
 | `disappointed` | 失败后尾段 | 6s（可配） | 失落，紧跟 error |
 
 ### 持续态（底层派生，优先级低）
@@ -55,7 +55,7 @@
 4. `eat` / `play`（瞬发）
 5. `wake`
 6. `wait`
-7. `celebrate`（回合完成，client 本地窗口）
+7. `celebrate`（回合完成窗口；截止时间取服务端 `turnCompletedUntil`，可撤销）
 8. `working`（随机插曲）
 9. `think`（常态）
 10. `joy`
@@ -93,9 +93,11 @@
 
 | 宿主事件 | Node half 处理 | client 输入 |
 |---|---|---|
-| `tasks.onTaskDone` | 记账 + celebrate/failure 窗口 | `activity` |
-| `agent/session-start` | 会话 XP + welcome 窗口 | `activity` |
-| `agent/request-error` | error/disappointed 窗口 | `activity` |
-| sessions.list 快照 | — | `sessionThink` / `sessionWait` / 非消费式回合完成截止时间→`celebrateUntil` |
-| 节奏器（client 本地） | — | `workingActive`（随机插曲）/ `celebrateUntil`（回合完成窗口） |
+| `jobs.events` settled（failed） | 失败计数 + error→disappointed 窗口（事件即开窗）；completed 步骤不记账、不庆祝 | `activity` |
+| `session/event` `turn/end` completed（用户可见主会话的最后一条活跃 turn） | 完成任务 +XP/升级/称号/回忆/会话记忆；按会话写入 celebrate 窗口与 `turnCompletedUntil` | `activity` |
+| `session/event` `turn/start` 或该会话非成功收尾 | 撤销该会话旧庆祝窗口 | `activity` |
+| `agent/created`（非子代理） | 会话 XP + welcome 窗口；子代理只登记血缘/记忆 | `activity` |
+| `agent/request-error` | error/disappointed 窗口（不计数） | `activity` |
+| `/state` activity 快照 | — | burst `activity`；回合完成 `turnCompletedUntil` → `celebrateUntil`（服务端权威，可缩短/清零）；`sessionThink` / `sessionWait` |
+| 节奏器（client 本地） | — | `workingActive`（随机插曲） |
 | 用户 pointer/点击 | — | `dragging` / `transient` / `joyUntil` / `wakeFromInteraction`（交互醒觉：拖拽/喂食/玩耍/开菜单重置空闲 + 睡着则 wake） |

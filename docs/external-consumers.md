@@ -29,7 +29,7 @@ The snapshot response is:
 }
 ```
 
-`turnCompletedUntil` is an absolute Unix timestamp in milliseconds. Consumers should use it as the animation deadline; `turnCompleted` is the corresponding convenience boolean. Unknown fields may be added compatibly within an API version.
+`turnCompletedUntil` is an absolute Unix timestamp in milliseconds. It is the latest still-open completion window among user-visible main sessions, and `turnCompleted` is the corresponding convenience boolean. Only a successfully completed full turn (`session/event` `turn/end` with `reason.kind === 'completed'` on a non-subagent session whose last active turn just ended) opens a window. Step-level job completions, failed/blocked/aborted/interrupted turns, and subagent sessions do not. A new turn in the same session, or any non-completed end of that session's turn, withdraws its window immediately; other sessions keep theirs. Errors keep priority in the `activity.name` cascade. Consumers should treat each `/state` response as authoritative: render from the current deadline and allow it to shrink to an earlier timestamp or to `0`, without taking a max with a previously observed local value. Unknown fields may be added compatibly within an API version.
 
 ```js
 const base = 'http://127.0.0.1:3080'

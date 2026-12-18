@@ -58,7 +58,7 @@
 |---|---|---|---|---|---|
 | `idle` | 默认（常态睁眼静止，随机间隔眨眼） | 3 | — | `blink` | 待机站姿（帧0睁眼常态，随机眨眼 0→1→2→0） |
 | `working` | 思考陪伴期随机插曲（client 节奏器，大部分时间 think） | 3 | — | `loop` | 托腮思考 |
-| `celebrate` | 任务完成/升级/称号（burst，事件+轮询双源）/回合完成（client 本地窗口） | 3 | — | `loop` | 举手欢呼 |
+| `celebrate` | 用户可见主会话完整回合成功结束/升级/称号（Node burst；回合完成窗口跟随服务端 `turnCompletedUntil`） | 3 | — | `loop` | 举手欢呼 |
 | `error` | 失败/`agent/request-error`（burst） | 2 | `shake`（定向例外） | `once` | 正常→惊吓，播完僵住颤抖 |
 | `disappointed` | 失败后短时失落（burst 尾段） | 2 | — | `loop` | 垂头含泪 |
 | `joy` | 投喂/玩耍后短时 | 2 | — | `loop` | 眯眼笑 |
@@ -97,7 +97,7 @@
 
 **朝向统一状态**：walk/eat/drag/joy/play/wake/welcome 素材已统一朝左；其余状态素材本就朝左。**生图时人物一律朝左**——新状态/新角色不遵守会在审计时暴露（帧内左右比偏离 1 即提示）。
 
-优先级（[lib/client/logic.mjs](../lib/client/logic.mjs)）：`drag` > 事件 burst（`welcome`/`celebrate`/`error`/`disappointed` 窗口内）> 瞬发（`eat`/`play`/`wake`）> `wait` > 回合完成 `celebrate`（client 本地窗口）> `working`（随机插曲）> `think` > `joy` > `sleep` > `walk` > `idle`。会话活跃时宠物保持清醒陪伴（覆盖 `sleep`/`walk`），用户互动与事件反馈不抢戏。
+优先级（[lib/client/logic.mjs](../lib/client/logic.mjs)）：`drag` > 事件 burst（`welcome`/`celebrate`/`error`/`disappointed` 窗口内）> 瞬发（`eat`/`play`/`wake`）> `wait` > 回合完成 `celebrate`（跟随服务端 `turnCompletedUntil` 的可撤销窗口）> `working`（随机插曲）> `think` > `joy` > `sleep` > `walk` > `idle`。会话活跃时宠物保持清醒陪伴（覆盖 `sleep`/`walk`），用户互动与事件反馈不抢戏。
 
 ## 角色契约（第二角色接入清单）
 

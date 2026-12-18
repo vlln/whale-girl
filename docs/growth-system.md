@@ -15,13 +15,13 @@
 
 | 来源 | XP | 触发 |
 |---|---|---|
-| 完成任务 | +10 | `ctx.tasks.onTaskDone`（completed；页面关闭期也不漏记） |
-| 新会话（startup） | +5 | `agent/session-start`，source='startup' |
-| 续接/延续（resume/compact/clear） | +2 | 同上，其余 source |
+| 完成一轮任务 | +10 | 用户可见主会话的完整回合成功结束（`session/event` `turn/end`，`reason.kind === 'completed'`；每回合至多一次；步骤级 job 完成与子代理会话不计） |
+| 新会话（startup） | +5 | `agent/created`，source='startup'（仅用户可见会话；子代理不记） |
+| 续接/延续（resume/compact/clear） | +2 | 同上，其余 source（仅用户可见会话） |
 | 活跃陪伴时长 | 累积 | 任务运行中按轮询差分累加；单次增量封顶 5min（防睡眠一夜刷满） |
 
 - 请求错误（`agent/request-error`）**不计数不惩罚**——只触发情绪（见彩蛋）。
-- 失败任务只计数（stats.failures），不扣 XP、不写「失败惩罚」语义。
+- 失败作业只计数（`stats.failures`，`jobs.events` settled failed），不扣 XP、不写「失败惩罚」语义；`agent/request-error` 不计数。
 
 ### 等级曲线
 
@@ -45,13 +45,13 @@
 | resilient | 越挫越勇 | 失败 ≥5 次 |
 | social | 广结善缘 | 开启 ≥10 会话 |
 
-- 解锁即：写入回忆 + 触发 celebrate 情绪。
+- 解锁即：写入回忆 + 随该回合的 celebrate 窗口触发庆祝情绪。
 - 称号由 stats 谓词**幂等派生**（checkTitles），已解锁不重复。
 
 ## 回忆系统（共同经历日志）
 
 - 环形日志，最多 **8 条**（MEMORY_MAX）。
-- 记录事件：完成任务「…」（第 N 个）、任务失败（第 N 次）、新会话开启（第 N 个）、回到旧会话、升到 Lv.N 🎉。
+- 记录事件：完成一轮任务「…」（第 N 个，标签取会话标题或「本轮对话」）、失败作业（第 N 次）、新会话开启（第 N 个）、回到旧会话、升到 Lv.N 🎉。
 - 时间戳 `[HH:MM]`，状态条展示最新一条（hover 宠物显示）。
 
 ## 情绪/彩蛋系统（非数值，纯体验）

@@ -3,7 +3,7 @@
 // 若实现回退到 kind，本测试拒绝。
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseTurnEvent } from '../lib/src/session-events.mjs'
+import { isCompletedTurnEnd, parseTurnEvent } from '../lib/src/session-events.mjs'
 
 const turn = (type, data) => ({ type, seq: 1, time: 1, data })
 
@@ -40,4 +40,27 @@ test('结构异常返回 null（不抛）', () => {
   assert.deepEqual(parseTurnEvent({ type: 'turn/end', data: null }), { kind: 'end', blocked: false })
   assert.deepEqual(parseTurnEvent({ type: 'turn/end', data: { reason: null } }), { kind: 'end', blocked: false })
   assert.deepEqual(parseTurnEvent({ type: 'turn/end', data: { reason: 'blocked' } }), { kind: 'end', blocked: false })
+})
+
+test('isCompletedTurnEnd：仅 turn/end 且 reason.kind=completed 为真', () => {
+  assert.equal(isCompletedTurnEnd(turn('turn/end', { turn: 1, reason: { kind: 'completed' } })), true)
+})
+
+test('isCompletedTurnEnd：其余结束原因/阻塞/非 turn 事件均为假', () => {
+  for (const kind of ['blocked', 'aborted', 'error', 'max-tokens', 'interrupted']) {
+    assert.equal(isCompletedTurnEnd(turn('turn/end', { turn: 1, reason: { kind } })), false, `reason.kind=${kind}`)
+  }
+  assert.equal(isCompletedTurnEnd(turn('turn/start', { turn: 1 })), false)
+  assert.equal(isCompletedTurnEnd(turn('step/start', { turn: 1, step: 1 })), false)
+})
+
+test('isCompletedTurnEnd：结构缺失/异常不抛且为假（严格成功判据）', () => {
+  assert.equal(isCompletedTurnEnd(null), false)
+  assert.equal(isCompletedTurnEnd('nope'), false)
+  assert.equal(isCompletedTurnEnd({}), false)
+  assert.equal(isCompletedTurnEnd({ type: 'turn/end' }), false)
+  assert.equal(isCompletedTurnEnd({ type: 'turn/end', data: null }), false)
+  assert.equal(isCompletedTurnEnd({ type: 'turn/end', data: { reason: null } }), false)
+  assert.equal(isCompletedTurnEnd({ type: 'turn/end', data: { reason: 'completed' } }), false)
+  assert.equal(isCompletedTurnEnd({ type: 'turn/end', data: { reason: {} } }), false)
 })

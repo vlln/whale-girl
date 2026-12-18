@@ -39,7 +39,7 @@ Update via `dsh plugin --profile web update whale-girl` (or switch the git ref),
 | Drag the pet | Stretched diagonally (`drag`) |
 | Menu 🍗 feed / 🎾 play | Chomping / ball toss (`eat`/`play`) → joy (`joy`) |
 | Idle ≥60s | Naps (`sleep`); wakes on interaction (`wake`) |
-| Task done / level-up / title / round done | Cheers (`celebrate`) |
+| Completed turn / level-up / title | Cheers (`celebrate`) |
 | Task failed / request error | Startled (`error`) → disappointed (`disappointed`) |
 | New session | Waves welcome (`welcome`) |
 | Session running / thinking | Pensive company (`think`, occasional `working`) |
@@ -73,7 +73,7 @@ cd "$(npm root -g)/whale-girl-desktop/src-tauri" && cargo build --release  # fir
 |---|---|---|
 | `idle` | Default standby | ![idle](docs/preview/idle.gif) |
 | `working` | Random work spell while session thinks | ![working](docs/preview/working.gif) |
-| `celebrate` | Task done / level-up / title / round done | ![celebrate](docs/preview/celebrate.gif) |
+| `celebrate` | Completed turn / level-up / title | ![celebrate](docs/preview/celebrate.gif) |
 | `error` | Task failed / request error | ![error](docs/preview/error.gif) |
 | `disappointed` | Brief dejection after failure | ![disappointed](docs/preview/disappointed.gif) |
 | `joy` | Happy after feeding / playing | ![joy](docs/preview/joy.gif) |
