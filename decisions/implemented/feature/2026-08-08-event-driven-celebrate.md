@@ -24,3 +24,7 @@ Status: implemented
 - 页面关闭期间完成的任务重开后也庆祝（账本与庆祝同源）；双源取 max 不叠加延长；killed 中性保持。
 - 已知边界：窗口是内存态（CELEBRATE_MS=6s），**web 进程重启**（非页面关闭）后 `celebrateUntil` 归零——与 F2 同类的进程级限制；仅页面关闭（进程存活）场景补全。
 - 关联记录：本记录实现 [integration-review-fixes](../bug-fix/2026-08-08-integration-review-fixes.md) 的 F3 提案项。
+
+## 取代检查
+
+任务完成触发源与 celebrate 合并语义由 [2026-12-18-celebrate-on-completed-turn.md](../bug-fix/2026-12-18-celebrate-on-completed-turn.md) 部分取代：账本与庆祝同源改由用户可见主会话完整成功回合（`turn/end` completed）驱动，job completed 不再记账或开窗，轮询派生的 job celebrate 不再进入展示；事件窗口仍为内存态、页面关闭（进程存活）期间重开后可见的取舍保持有效。

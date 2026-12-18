@@ -35,11 +35,11 @@
 | 拖拽放下 | `dragReleaseUntil` | `idle`（1.5s 缓冲；睡着被拖起时让位 `wake`） | ❌ |
 | 点击喂食/玩耍 | `transient='eat'/'play'` | `eat` / `play` | ❌ |
 | 睡醒过渡（视觉边沿 / 交互醒觉） | `transient='wake'` | `wake` | ❌ |
-| `tasks.onTaskDone`（completed） | Node burst `celebrate` | `celebrate` | ❌ |
-| 任务升级/称号解锁 | Node burst `celebrate` | `celebrate` | ❌ |
-| `tasks.onTaskDone`（failed） | Node burst `error`→`disappointed` | `error` / `disappointed` | ❌ |
+| 用户可见主会话完整回合成功结束（`session/event` `turn/end` completed） | Node 记账 + burst `celebrate` | `celebrate` | ❌ |
+| 完成回合内升级/称号解锁 | Node burst `celebrate` | `celebrate` | ❌ |
+| 作业失败（`jobs.events` settled failed） | Node burst `error`→`disappointed` | `error` / `disappointed` | ❌ |
 | `agent/request-error` | Node burst `error`→`disappointed` | `error` / `disappointed` | ❌ |
-| `agent/session-start`（startup） | Node burst `welcome` | `welcome` | ❌ |
+| `agent/created`（startup，用户可见会话） | Node burst `welcome` | `welcome` | ❌ |
 | sessions.list 任一会话 running | client `sessionThink` | `think`（常态）+ `working`（随机插曲） | ❌ |
 | sessions.list 任一等待批准 | client `sessionWait` | `wait` | ❌ |
 | 互动后短时 | client `joyUntil` | `joy` | ❌ |

@@ -32,3 +32,7 @@ Status: implemented
 - 睡眠/唤醒保留为中性状态（长空闲打盹，回来 wake），不是惩罚。
 - 状态路由 `pet` 字段形状变化（无 hunger/mood，新增 stats/titles/memory）——旧客户端字段已同步迁移。
 - 持久化文件为 v1（hunger/mood）时被 `normalizeState` 拒绝并回退初始账本（旧数据不迁移，可接受：本插件未对外发布）。
+
+## 取代检查
+
+任务完成（+XP/称号/回忆）与 celebrate 的触发源由 [2026-12-18-celebrate-on-completed-turn.md](../bug-fix/2026-12-18-celebrate-on-completed-turn.md) 部分取代：只认用户可见主会话完整回合成功结束，步骤级 job completed 不记账、不庆祝；零负反馈、积累模型与情绪状态集合其余部分保持有效。

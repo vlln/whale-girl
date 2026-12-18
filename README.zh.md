@@ -36,7 +36,7 @@ dsh plugin --profile web add whale-girl                        # npm 源（构�
 | 拖拽宠物 | 被斜向拉扯（`drag`） |
 | 点击菜单 🍗 喂食 / 🎾 玩耍 | 啃咬/抛接球（`eat`/`play`）→ 开心（`joy`） |
 | 空闲 ≥60s | 打盹（`sleep`）；互动时醒过来（`wake`） |
-| 任务完成 / 升级 / 称号 / 回合完成 | 举手欢呼（`celebrate`） |
+| 完成一轮任务 / 升级 / 称号 | 举手欢呼（`celebrate`） |
 | 任务失败 / 请求出错 | 惊吓（`error`）→ 失落（`disappointed`） |
 | 新会话开始 | 挥手欢迎（`welcome`） |
 | 任一会话运行/思考中 | 沉思陪伴（`think`，偶尔 `working` 工作姿态） |
@@ -70,7 +70,7 @@ cd "$(npm root -g)/whale-girl-desktop/src-tauri" && cargo build --release  # 首
 |---|---|---|
 | `idle` | 常态待机 | ![idle](docs/preview/idle.gif) |
 | `working` | 会话思考期随机工作插曲 | ![working](docs/preview/working.gif) |
-| `celebrate` | 任务完成/升级/称号/回合完成 | ![celebrate](docs/preview/celebrate.gif) |
+| `celebrate` | 完成一轮任务/升级/称号 | ![celebrate](docs/preview/celebrate.gif) |
 | `error` | 任务失败/请求出错 | ![error](docs/preview/error.gif) |
 | `disappointed` | 失败后短时失落 | ![disappointed](docs/preview/disappointed.gif) |
 | `joy` | 投喂/玩耍后开心 | ![joy](docs/preview/joy.gif) |

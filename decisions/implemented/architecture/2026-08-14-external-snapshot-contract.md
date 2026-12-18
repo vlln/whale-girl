@@ -26,3 +26,4 @@ Status: implemented
 - client 使用服务端绝对截止时间，不因轮询重复延长庆祝动画。
 - `apiVersion` 只标识 wire 破坏性变化；同版本允许增加未知字段，消费者必须忽略。
 - 外部消费者仍依赖运行中的 DSH Web profile，并负责断线重连与轮询兜底。
+- 回合完成窗口只由用户可见主会话的成功 completed 回合打开（每个会话独立），并可在同会话新回合或非成功收尾时撤销；客户端直接采用服务端当前 `turnCompletedUntil`（允许缩短或清零），不以本地旧值取 max（见 [2026-12-18-celebrate-on-completed-turn.md](../bug-fix/2026-12-18-celebrate-on-completed-turn.md)）。
