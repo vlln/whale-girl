@@ -8,6 +8,7 @@
 // renderer 侧用 canvas 内容 bbox 计算实际不透明区，据此切换 ignoreMouseEvents（点击穿透）。
 
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { dragBounds, sizeMismatch, windowTargetSize } from './bounds.mjs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createClient } from '../client/http.mjs'
@@ -18,6 +19,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const RENDER_DIR = join(__dirname, '..', '..', 'render')
 
 const DEFAULT_SIZE = 110
+const DEFAULT_WINDOW = { width: DEFAULT_SIZE + 40, height: DEFAULT_SIZE + 40 }
 
 let win = null
 let companion = null
@@ -27,8 +29,8 @@ let companion = null
  */
 function createWindow() {
   win = new BrowserWindow({
-    width: DEFAULT_SIZE + 40,   // 稍大留呼吸边（视觉 shadow 余量）
-    height: DEFAULT_SIZE + 40,
+    width: DEFAULT_WINDOW.width,   // 稍大留呼吸边（视觉 shadow 余量）
+    height: DEFAULT_WINDOW.height,
     transparent: true,
     frame: false,
     alwaysOnTop: true,
@@ -105,9 +107,17 @@ function setupIpc(client) {
 
   // 渲染层拖拽移动窗口：告知屏幕 delta（让宠物可拖动换位）
   ipcMain.on('wg:drag-window', (_e, { dx, dy }) => {
-    if (!win) return
+    if (!win || win.isDestroyed()) return
+    const zoom = win.webContents.getZoomFactor() || 1
+    const target = windowTargetSize(zoom, DEFAULT_WINDOW)
     const [x, y] = win.getPosition()
-    win.setPosition(x + Math.round(dx), y + Math.round(dy))
+    const [w, h] = win.getSize()
+    // Electron 在 Windows 高 DPI 下对 transparent + frameless 窗口反复 setPosition
+    // 会累积撑大外框；每次拖动先按目标尺寸校正，再用带显式宽高的 setBounds 移动。
+    if (sizeMismatch({ width: w, height: h }, target)) {
+      win.setBounds({ x, y, width: target.width, height: target.height })
+    }
+    win.setBounds(dragBounds({ x, y }, target, { dx, dy }))
   })
 }
 
